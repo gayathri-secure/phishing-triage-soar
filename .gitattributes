@@ -1,0 +1,3 @@
+# Email samples must be byte-exact. Git's line-ending conversion would
+# silently rewrite CRLF->LF and change every attachment hash we compute.
+*.eml -text

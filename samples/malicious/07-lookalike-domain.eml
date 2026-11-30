@@ -1,0 +1,25 @@
+Return-Path: <service@paypa1-secure.example>
+Received: from smtp.paypa1-secure.example (smtp.paypa1-secure.example [45.137.21.88])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 8Yq2
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 14:02:37 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=paypa1-secure.example;
+ dkim=pass header.d=paypa1-secure.example;
+ dmarc=pass header.from=paypa1-secure.example
+DKIM-Signature: v=1; a=rsa-sha256; d=paypa1-secure.example; s=s1;
+ h=from:to:subject:date;
+From: "PayPal Service" <service@paypa1-secure.example>
+Reply-To: "PayPal Service" <service@paypa1-secure.example>
+To: priya.sharma@northwind-traders.example
+Subject: Your account has been limited - verify within 24 hours
+Date: Mon, 30 Nov 2026 14:02:33 +0530
+Message-ID: <8Yq2@paypa1-secure.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+We noticed unusual activity on your account. Access is limited until you
+confirm your identity.
+
+Verify now: hxxps://paypa1-secure[.]example/verify?session=91f2
+
+Failure to verify within 24 hours will result in permanent limitation.

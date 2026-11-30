@@ -1,0 +1,29 @@
+Return-Path: <news@techdigest.example>
+Received: from relay.forwarder.example (relay.forwarder.example [198.51.100.77])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 6Tz8
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 13:10:02 +0530
+Received: from mail.techdigest.example (mail.techdigest.example [192.0.2.10])
+ by relay.forwarder.example (Postfix) with ESMTP id A1B2C3
+ for <priya.personal@mailbox.example>; Mon, 30 Nov 2026 13:09:41 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=fail (sender IP is 198.51.100.77) smtp.mailfrom=news@techdigest.example;
+ dkim=pass header.d=techdigest.example;
+ dmarc=pass (spf=fail, dkim=pass) header.from=techdigest.example
+DKIM-Signature: v=1; a=rsa-sha256; d=techdigest.example; s=sel2026;
+ h=from:to:subject:date:message-id;
+From: Tech Digest <news@techdigest.example>
+Reply-To: Tech Digest <news@techdigest.example>
+To: priya.personal@mailbox.example
+Subject: Tech Digest Weekly - Issue 412
+Date: Mon, 30 Nov 2026 07:35:12 +0000
+Message-ID: <issue412@techdigest.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+This week: the state of SOAR tooling, and three CVEs worth patching.
+
+Read online: hxxps://techdigest[.]example/issues/412
+Unsubscribe: hxxps://techdigest[.]example/unsubscribe?u=7781
+
+--
+You are receiving this because you subscribed at techdigest.example.

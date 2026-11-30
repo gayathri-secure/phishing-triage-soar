@@ -1,0 +1,43 @@
+# ---------- secrets ----------
+.env
+.env.*
+secrets/
+*secrets*
+*.pem
+*.key
+
+# ---------- editor / OS ----------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.swp
+
+# ---------- python (helpers in Phase 3) ----------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---------- NEVER commit real executables or real attachments ----------
+# Our samples embed attachments as base64 text inside .eml.
+# If we ever extract them to disk, they must not be committed.
+*.exe
+*.dll
+*.scr
+*.hta
+*.lnk
+*.js
+*.vbs
+*.zip
+*.rar
+*.7z
+*.docm
+*.xlsm
+*.pptm
+*.iso
+*.img
+
+# ---------- extracted artefacts ----------
+evidence/extracted/
+*.raw

@@ -1,0 +1,22 @@
+Return-Path: <no-reply@benefits-portal.example>
+Received: from mail.benefits-portal.example (mail.benefits-portal.example [185.199.108.153])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 4Hn5
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 15:22:08 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=benefits-portal.example;
+ dkim=pass header.d=benefits-portal.example;
+ dmarc=pass header.from=benefits-portal.example
+From: Employee Benefits <no-reply@benefits-portal.example>
+Reply-To: Employee Benefits <no-reply@benefits-portal.example>
+To: priya.sharma@northwind-traders.example
+Subject: Action required: confirm your 2027 benefits enrolment
+Date: Mon, 30 Nov 2026 15:22:04 +0530
+Message-ID: <4Hn5@benefits-portal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Your 2027 benefits enrolment window closes on 5 December 2026.
+
+Confirm your selections here: hxxps://bit[.]ly/3xK9pQz
+
+If you do not confirm, your current selections will lapse.

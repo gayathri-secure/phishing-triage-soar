@@ -1,0 +1,29 @@
+Return-Path: <hr@northwind-traders.example>
+Received: from mail.northwind-traders.example (mail.northwind-traders.example [10.20.4.15])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 2Qm9
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 09:15:44 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=northwind-traders.example;
+ dkim=pass header.d=northwind-traders.example;
+ dmarc=pass header.from=northwind-traders.example
+DKIM-Signature: v=1; a=rsa-sha256; d=northwind-traders.example; s=mail2026;
+ h=from:to:subject:date;
+From: HR Team <hr@northwind-traders.example>
+Reply-To: HR Team <hr@northwind-traders.example>
+To: All Staff <all-staff@northwind-traders.example>
+Subject: Updated leave policy effective 1 Jan 2027
+Date: Mon, 30 Nov 2026 09:15:40 +0530
+Message-ID: <20261130091540.2Qm9@northwind-traders.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Dear colleagues,
+
+The revised leave policy takes effect on 1 January 2027. Key changes:
+- 2 additional casual leaves per year
+- Revised carry-forward limit
+
+Full policy: hxxps://intranet[.]northwind-traders[.]example/hr/leave-policy-2027
+
+Regards,
+HR Team

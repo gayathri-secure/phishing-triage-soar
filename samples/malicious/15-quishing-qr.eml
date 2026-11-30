@@ -1,0 +1,34 @@
+Return-Path: <support@northwind-hr-portal.example>
+Received: from smtp.northwind-hr-portal.example (smtp.northwind-hr-portal.example [194.26.135.88])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 5Gx3
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 21:08:57 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=northwind-hr-portal.example;
+ dkim=pass header.d=northwind-hr-portal.example;
+ dmarc=pass header.from=northwind-hr-portal.example
+From: "HR Portal" <support@northwind-hr-portal.example>
+Reply-To: "HR Portal" <support@northwind-hr-portal.example>
+To: priya.sharma@northwind-traders.example
+Subject: Action required: FY27 tax declaration pending - 48 hours remaining
+Date: Mon, 30 Nov 2026 21:08:53 +0530
+Message-ID: <5Gx3@northwind-hr-portal.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b5_qr"
+
+--b5_qr
+Content-Type: text/plain; charset="utf-8"
+
+Your FY27 tax declaration is still pending.
+
+Scan the QR code in the attached image with your phone camera to complete
+verification. The portal cannot be accessed from a desktop browser.
+
+Complete this within 48 hours to avoid payroll deduction.
+
+--b5_qr
+Content-Type: image/png; name="qr-verify.png"
+Content-Disposition: attachment; filename="qr-verify.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+--b5_qr--

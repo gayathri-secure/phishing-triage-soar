@@ -1,0 +1,39 @@
+Return-Path: <billing@acme-invoices.example>
+Received: from smtp.acme-invoices.example (smtp.acme-invoices.example [185.220.101.42])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 3Jf6
+ for <accounts@northwind-traders.example>; Mon, 30 Nov 2026 18:12:44 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=softfail (sender IP is 185.220.101.42) smtp.mailfrom=acme-invoices.example;
+ dkim=none (message not signed) header.d=none;
+ dmarc=fail action=none header.from=acme-invoices.example
+From: "Acme Supplies Accounts" <billing@acme-invoices.example>
+Reply-To: "Acme Supplies Accounts" <billing@acme-invoices.example>
+To: accounts@northwind-traders.example
+Subject: OVERDUE: Invoice INV-9012 requires immediate review
+Date: Mon, 30 Nov 2026 18:12:40 +0530
+Message-ID: <3Jf6@acme-invoices.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b4_md"
+
+--b4_md
+Content-Type: text/plain; charset="utf-8"
+
+Dear Accounts Team,
+
+Invoice INV-9012 (INR 1,27,400) remains unpaid and is now overdue.
+
+Please open the attached document. If the content does not display correctly,
+click "Enable Editing" and "Enable Macros" when prompted.
+
+Regards,
+Acme Supplies Accounts
+
+--b4_md
+Content-Type: application/vnd.ms-word.document.macroEnabled.12;
+ name="invoice_9012.docm"
+Content-Disposition: attachment; filename="invoice_9012.docm"
+Content-Transfer-Encoding: base64
+
+U3ludGhldGljIHNhbXBsZSBhdHRhY2htZW50IGZvciB0aGUgcGhpc2hpbmcgdHJpYWdlIGxhYi4g
+Tm90IGV4ZWN1dGFibGUuIERvIG5vdCBvcGVuLg==
+--b4_md--

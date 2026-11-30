@@ -1,0 +1,28 @@
+Return-Path: <invoices@acme-supplies.example>
+Received: from smtp.acme-supplies.example (smtp.acme-supplies.example [104.18.32.7])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 2Kp9
+ for <accounts@northwind-traders.example>; Mon, 30 Nov 2026 16:05:51 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=acme-supplies.example;
+ dkim=pass header.d=acme-supplies.example;
+ dmarc=pass header.from=acme-supplies.example
+From: "Acme Supplies Billing" <billing@acme-supplies.example>
+Reply-To: accounts@acme-supplies-payments.example
+To: accounts@northwind-traders.example
+Subject: URGENT: updated bank details for future invoices
+Date: Mon, 30 Nov 2026 16:05:47 +0530
+Message-ID: <2Kp9@acme-supplies.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Dear Accounts Team,
+
+Due to a banking migration, our remittance details have changed effective
+immediately. Please update your records before the next payment run.
+
+New account details are attached in our portal: hxxps://portal[.]acme-supplies[.]example/banking
+
+Please confirm receipt of this change by reply.
+
+Regards,
+Acme Supplies Billing

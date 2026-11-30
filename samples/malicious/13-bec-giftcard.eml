@@ -1,0 +1,30 @@
+Return-Path: <ceo@northwind-traders-corp.example>
+Received: from smtp.northwind-traders-corp.example (smtp.northwind-traders-corp.example [192.42.116.61])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 9Lm2
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 19:03:12 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=northwind-traders-corp.example;
+ dkim=pass header.d=northwind-traders-corp.example;
+ dmarc=pass header.from=northwind-traders-corp.example
+From: "Rajesh Menon (CEO)" <ceo@northwind-traders-corp.example>
+Reply-To: "Rajesh Menon (CEO)" <ceo@northwind-traders-corp.example>
+To: priya.sharma@northwind-traders.example
+Subject: Quick favour - need this handled today
+Date: Mon, 30 Nov 2026 19:03:08 +0530
+Message-ID: <9Lm2@northwind-traders-corp.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Priya,
+
+I'm stuck in back-to-back meetings and can't take calls.
+
+I need 5 Amazon gift cards of INR 10,000 each for a client appreciation
+event this evening. Please purchase them and send me the codes by email.
+
+Keep this between us for now - don't discuss with the team until it's confirmed.
+
+Thanks,
+Rajesh
+
+Sent from my iPhone

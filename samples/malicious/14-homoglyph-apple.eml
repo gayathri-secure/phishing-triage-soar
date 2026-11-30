@@ -1,0 +1,22 @@
+Return-Path: <no-reply@xn--pple-43d.example>
+Received: from smtp.xn--pple-43d.example (smtp.xn--pple-43d.example [45.148.10.77])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 1Vq7
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 20:15:33 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=xn--pple-43d.example;
+ dkim=pass header.d=xn--pple-43d.example;
+ dmarc=none (no DMARC record found) header.from=xn--pple-43d.example
+From: "Apple Support" <no-reply@xn--pple-43d.example>
+Reply-To: "Apple Support" <no-reply@xn--pple-43d.example>
+To: priya.sharma@northwind-traders.example
+Subject: Your Apple ID has been locked for security reasons
+Date: Mon, 30 Nov 2026 20:15:29 +0530
+Message-ID: <1Vq7@xn--pple-43d.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Your Apple ID has been locked after multiple failed sign-in attempts.
+
+Unlock your account: hxxps://xn--pple-43d[.]example/unlock
+
+You must verify within 12 hours or your account will be permanently disabled.

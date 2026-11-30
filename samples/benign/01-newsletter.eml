@@ -1,0 +1,41 @@
+Return-Path: <noreply@github.com>
+Received: from out-25.smtp.github.com (out-25.smtp.github.com [192.30.252.207])
+ by mx.northwind-traders.example (Postfix) with ESMTPS id 7Kd1
+ for <priya.sharma@northwind-traders.example>; Mon, 30 Nov 2026 08:02:11 +0530
+Authentication-Results: mx.northwind-traders.example;
+ spf=pass smtp.mailfrom=noreply@github.com;
+ dkim=pass header.d=github.com;
+ dmarc=pass header.from=github.com
+From: GitHub <noreply@github.com>
+Reply-To: GitHub <noreply@github.com>
+To: priya.sharma@northwind-traders.example
+Subject: Your weekly GitHub digest - 3 trending repositories
+Date: Mon, 30 Nov 2026 02:32:09 +0000
+Message-ID: <digest-20261130.7Kd1@github.com>
+List-Unsubscribe: <hxxps://github[.]com/unsubscribe?token=abc123>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1_gh"
+
+--b1_gh
+Content-Type: text/plain; charset="utf-8"
+
+Hi Priya,
+
+3 repositories trending in your network this week:
+1. hxxps://github[.]com/trending/python
+2. hxxps://github[.]com/trending/go
+3. hxxps://github[.]com/trending/rust
+
+Manage preferences: hxxps://github[.]com/settings/notifications
+Unsubscribe: hxxps://github[.]com/unsubscribe?token=abc123
+
+--b1_gh
+Content-Type: text/html; charset="utf-8"
+
+<html><body><p>Hi Priya,</p><p>3 repositories trending in your network:</p>
+<ul><li><a href="hxxps://github[.]com/trending/python">python</a></li>
+<li><a href="hxxps://github[.]com/trending/go">go</a></li>
+<li><a href="hxxps://github[.]com/trending/rust">rust</a></li></ul>
+<p><a href="hxxps://github[.]com/unsubscribe?token=abc123">Unsubscribe</a></p>
+</body></html>
+--b1_gh--
