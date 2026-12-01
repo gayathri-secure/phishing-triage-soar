@@ -66,16 +66,17 @@ def tb(v):
     return None
 
 
-# ---------- domain helpers ----------
+# Keys are the DISTINCTIVE TOKEN that appears inside a lookalike domain.
+# Values are the only domains that legitimately contain that token.
 BRANDS = {
-    "github":           ["github.com", "githubusercontent.com", "github.io"],
-    "microsoft":        ["microsoft.com", "microsoftonline.com", "office.com",
-                         "office365.com", "outlook.com", "live.com"],
-    "google":           ["google.com", "googleusercontent.com", "gmail.com"],
-    "paypal":           ["paypal.com", "paypal.me"],
-    "apple":            ["apple.com", "icloud.com"],
-    "acme-supplies":    ["acme-supplies.example"],
-    "northwind-traders":["northwind-traders.example"],
+    "github":    ["github.com", "githubusercontent.com", "github.io"],
+    "microsoft": ["microsoft.com", "microsoftonline.com", "office.com",
+                  "office365.com", "outlook.com", "live.com"],
+    "google":    ["google.com", "googleusercontent.com", "gmail.com"],
+    "paypal":    ["paypal.com", "paypal.me"],
+    "apple":     ["apple.com", "icloud.com"],
+    "acme":      ["acme-supplies.example"],
+    "northwind": ["northwind-traders.example"],
 }
 
 SHORTENERS = {

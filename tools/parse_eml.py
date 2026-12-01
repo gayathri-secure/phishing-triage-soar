@@ -1,120 +1,129 @@
-#!/usr/bin/env python3
-"""Parse a .eml file into the JSON contract used by the triage playbook."""
-
-import hashlib
-import json
-import re
-import sys
+import base64, hashlib, json, re
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
-from pathlib import Path
+from urllib.parse import urlsplit
+import os
+_local = os.environ.get("EML_PATH")
 
-URL_RE = re.compile(r'(?:hxxps?|https?)://[^\s<>"\')]+', re.IGNORECASE)
+raw = open(_local, "rb").read() if _local else base64.b64decode("$exec.eml_b64")
+msg = BytesParser(policy=policy.default).parsebytes(raw)
 
+URL_RE = re.compile(r'(?:hxxps?|https?)://[^\s<>"\')]+', re.I)
+IP_RE  = re.compile(r'\[(\d{1,3}(?:\.\d{1,3}){3})\]')
 
-def refang(url: str) -> str:
-    """Undo defanging so threat-intel APIs can be queried."""
-    return (url.replace("hxxps://", "https://")
-               .replace("hxxp://", "http://")
-               .replace("[.]", ".")
-               .replace("[@]", "@"))
+def refang(u):
+    return (u.replace("hxxps://", "https://").replace("hxxp://", "http://")
+             .replace("[.]", ".").replace("[@]", "@"))
 
+def dom(a):
+    _, e = parseaddr(a)
+    return e.split("@")[-1].lower() if "@" in e else ""
 
-def domain_of(addr: str) -> str:
-    _, email_addr = parseaddr(addr)
-    return email_addr.split("@")[-1].lower() if "@" in email_addr else ""
+def vt_id(u):
+    return base64.urlsafe_b64encode(u.encode()).decode().rstrip("=")
 
+ar = str(msg.get("Authentication-Results", "") or "")
 
-def parse_auth(msg) -> dict:
-    """Extract spf/dkim/dmarc verdicts from Authentication-Results."""
-    raw = str(msg.get("Authentication-Results", "") or "")
+def g(p):
+    m = re.search(p, ar, re.I)
+    return m.group(1).lower() if m else "none"
 
-    def grab(pattern: str) -> str:
-        m = re.search(pattern, raw, re.IGNORECASE)
-        return m.group(1).lower() if m else "none"
+urls_raw, urls_clean, atts, body_texts = [], [], [], []
 
-    return {
-        "spf":          grab(r"spf=(\w+)"),
-        "dkim":         grab(r"dkim=(\w+)"),
-        "dmarc":        grab(r"dmarc=(\w+)"),
-        "spf_domain":   grab(r"smtp\.mailfrom=([^\s;()]+)"),
-        "dkim_domain":  grab(r"header\.d=([^\s;()]+)"),
-        "dmarc_from":   grab(r"header\.from=([^\s;()]+)"),
-    }
+for part in msg.walk():
+    if part.get_content_maintype() == "multipart":
+        continue
+    ct = part.get_content_type()
+    if part.get_content_disposition() == "attachment":
+        payload = part.get_payload(decode=True) or b""
+        atts.append({
+            "filename": part.get_filename() or "unnamed",
+            "content_type": ct,
+            "size": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        })
+        continue
+    if ct in ("text/plain", "text/html"):
+        text = part.get_content() or ""
+        body_texts.append(text)
+        for u in URL_RE.findall(text):
+            u = u.rstrip(".,;:)")
+            if u not in urls_raw:
+                urls_raw.append(u)
+                urls_clean.append(refang(u))
 
+received = [str(h) for h in (msg.get_all("Received") or [])]
+sender_ip = ""
+for hop in reversed(received):
+    m = IP_RE.search(hop)
+    if m:
+        sender_ip = m.group(1)
+        break
 
-def collect_urls(text: str, raw: list, clean: list) -> None:
-    for url in URL_RE.findall(text):
-        url = url.rstrip(".,;:)")
-        if url not in raw:
-            raw.append(url)
-            clean.append(refang(url))
+from_domain = dom(str(msg.get("From", "")))
+first_url = urls_clean[0] if urls_clean else ""
+first_att = atts[0] if atts else {}
+att_ext = first_att["filename"].rsplit(".", 1)[-1].lower() if atts else ""
 
+body = " ".join(body_texts).lower()
 
-def parse_file(path: Path) -> dict:
-    with path.open("rb") as fh:
-        msg = BytesParser(policy=policy.default).parse(fh)
+def has_any(keys):
+    return any(k in body for k in keys)
 
-    from_hdr = str(msg.get("From", ""))
-    rp_hdr   = str(msg.get("Return-Path", ""))
-    rt_hdr   = str(msg.get("Reply-To", ""))
+content = {
+    "has_urgency": has_any([
+        "within 24 hours", "within 48 hours", "within 12 hours", "within 30 minutes",
+        "urgent", "immediately", "action required", "will be locked",
+        "permanently", "suspended", "final warning", "last chance",
+    ]),
+    "has_qr": has_any(["qr code", "scan the qr", "scan this qr"]),
+    "has_bec": has_any([
+        "gift card", "bank details", "remittance", "account number",
+        "wire transfer", "payment details", "keep this between us",
+    ]),
+    "has_macro_instr": has_any(["enable macro", "enable editing", "enable content"]),
+}
 
-    urls_raw: list = []
-    urls_clean: list = []
-    attachments: list = []
+out = {
+    "file": "$exec.filename",
+    "headers": {
+        "from_addr": parseaddr(str(msg.get("From", "")))[1],
+        "from_domain": from_domain,
+        "return_path_domain": dom(str(msg.get("Return-Path", "")).strip("<>")),
+        "reply_to_domain": dom(str(msg.get("Reply-To", "")).strip("<>")),
+        "subject": str(msg.get("Subject", "")),
+        "date": str(msg.get("Date", "")),
+    },
+    "auth": {
+        "spf": g(r"spf=(\w+)"),
+        "dkim": g(r"dkim=(\w+)"),
+        "dmarc": g(r"dmarc=(\w+)"),
+        "spf_domain": g(r"smtp\.mailfrom=([^\s;()]+)"),
+        "dkim_domain": g(r"header\.d=([^\s;()]+)"),
+        "dmarc_from": g(r"header\.from=([^\s;()]+)"),
+    },
+    "primary": {
+        "first_url": first_url,
+        "first_url_vt_id": vt_id(first_url) if first_url else "",
+        "first_hash": atts[0]["sha256"] if atts else "",
+        "first_domain": (urlsplit(first_url).hostname or from_domain) if first_url else from_domain,
+        "sender_ip": sender_ip,
+    },
+    "summary": {
+        "url_count": len(urls_clean),
+        "attachment_count": len(atts),
+        "attachment_ext": att_ext,
+        "is_image_attachment": bool(atts and atts[0]["content_type"].startswith("image/")),
+    },
+    "content": content,
+    "urls": {
+        "raw": urls_raw,
+        "clean": urls_clean,
+        "domains": sorted({u.split("/")[2] for u in urls_clean}),
+    },
+    "attachments": atts,
+    "received_chain": received,
+}
 
-    for part in msg.walk():
-        if part.get_content_maintype() == "multipart":
-            continue
-
-        ctype = part.get_content_type()
-        disp  = part.get_content_disposition()
-
-        if disp == "attachment":
-            payload = part.get_payload(decode=True) or b""
-            attachments.append({
-                "filename":     part.get_filename() or "unnamed",
-                "content_type": ctype,
-                "size":         len(payload),
-                "sha256":       hashlib.sha256(payload).hexdigest(),
-            })
-            # attachments can carry links too (html/docm lures)
-            if ctype in ("text/plain", "text/html"):
-                collect_urls(payload.decode("utf-8", "ignore"), urls_raw, urls_clean)
-            continue
-
-        if ctype in ("text/plain", "text/html"):
-            collect_urls(part.get_content() or "", urls_raw, urls_clean)
-
-    return {
-        "file": path.name,
-        "headers": {
-            "from_display":     parseaddr(from_hdr)[0],
-            "from_addr":        parseaddr(from_hdr)[1],
-            "from_domain":      domain_of(from_hdr),
-            "return_path":      rp_hdr.strip("<>"),
-            "return_path_domain": domain_of(rp_hdr.strip("<>")),
-            "reply_to":         rt_hdr.strip("<>"),
-            "reply_to_domain":  domain_of(rt_hdr.strip("<>")),
-            "subject":          str(msg.get("Subject", "")),
-            "date":             str(msg.get("Date", "")),
-            "message_id":       str(msg.get("Message-ID", "")),
-        },
-        "auth": parse_auth(msg),
-        "received_chain": [str(h) for h in (msg.get_all("Received") or [])],
-        "urls": {
-            "raw":     urls_raw,
-            "clean":   urls_clean,
-            "domains": sorted({
-                re.sub(r"^https?://", "", u).split("/")[0] for u in urls_clean
-            }),
-        },
-        "attachments": attachments,
-    }
-
-
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python parse_eml.py <file.eml>")
-    print(json.dumps(parse_file(Path(sys.argv[1])), indent=2))
+print(json.dumps(out))
