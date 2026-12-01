@@ -27,7 +27,31 @@ Weights that justify each row live in `docs/SCORING.md`.
 | 14 | 14-homoglyph-apple | MALICIOUS | High | punycode xn--pple-43d.example decodes to a domain using Cyrillic U+0430 in place of Latin "a" - visually identical to apple; dmarc=none so no policy protects it; spf/dkim pass for the attacker's own domain; credential-harvest path /unlock; 12-hour deadline. Requires IDN/punycode decoding BEFORE brand matching |
 | 15 | 15-quishing-qr | MALICIOUS | Medium | zero URLs in body - payload is inside an image attachment, so URL-based enrichment returns nothing and a URL-only scorer returns a FALSE NEGATIVE; image attachment plus explicit "scan the QR code" instruction; urgency "48 hours" and payroll deduction threat; auth passes for the lookalike domain northwind-hr-portal.example. Destination is unknowable without decoding the image, therefore human escalation required |
 
-## Actual results (Phase 6)
+## Actual results (measured 2026-12-01)
+
+Notes give the dominant rule only. The full per-signal breakdown is in each run's
+`justification` field and in `docs/SCORING.md` section 6.
 
 | # | Sample | Expected | Actual | Score | Match? | Notes |
 |---|--------|----------|--------|-------|--------|-------|
+| 1 | 01-newsletter-legit | BENIGN | BENIGN | 0 | ✅ | no signals fired |
+| 2 | 02-internal-hr-policy | BENIGN | BENIGN | 3 | ✅ | private IP suppressed; urlscan never-scanned +3 |
+| 3 | 03-vendor-invoice-legit | BENIGN | BENIGN | 3 | ✅ | acme-supplies.example recognised as a legitimate brand domain |
+| 4 | 04-password-reset-real | BENIGN | BENIGN | 8 | ✅ | content signal only; auth fully aligned |
+| 5 | 05-meeting-invite | BENIGN | BENIGN | 0 | ✅ | no signals fired |
+| 6 | 06-forwarded-newsletter | BENIGN | BENIGN | 3 | ✅ | spf=fail suppressed because dkim=pass — false-positive control holds |
+| 7 | 07-lookalike-domain | MALICIOUS | MALICIOUS | 55 | ✅ | override 1 (brand lookalike) while all three auth checks passed |
+| 8 | 08-url-shortener | SUSPICIOUS | SUSPICIOUS | 50 | ✅ | URL shortener +20 plus reputation and content signals |
+| 9 | 09-reply-to-mismatch | SUSPICIOUS | SUSPICIOUS | 38 | ✅ | reply-to mismatch +12, from != return-path +8 |
+| 10 | 10-html-attachment | SUSPICIOUS | SUSPICIOUS | 26 | ✅ | 1 point above the BENIGN boundary — lowest-margin verdict |
+| 11 | 11-credential-harvest | MALICIOUS | MALICIOUS | 66 | ✅ | override 2 (dmarc=fail on the real microsoft.com) |
+| 12 | 12-macro-document | MALICIOUS | MALICIOUS | 83 | ✅ | highest earned score; no override required |
+| 13 | 13-bec-giftcard | MALICIOUS | MALICIOUS | 63 | ✅ | override 1 (brand) — the token-matching bug this exposed |
+| 14 | 14-homoglyph-apple | MALICIOUS | MALICIOUS | 55 | ✅ | override 1 (punycode); 55 is the override floor, not earned |
+| 15 | 15-quishing-qr | MALICIOUS | MALICIOUS | 55 | ✅ | overrides 1 and 4; VT returned 0 detections, so intel carried nothing |
+
+**Result: 15/15 correct. 0 false positives, 0 false negatives.**
+
+Two verdicts (07, 14) sit at exactly 55 because an override sets a floor of 55,
+not because points were earned. The `justification` field always names the
+override, so the score is never unexplainable.

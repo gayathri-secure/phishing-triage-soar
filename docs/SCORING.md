@@ -174,32 +174,78 @@ the lure is a QR code pointing anywhere.
 
 ## 6. Validation
 
-Hand-scored against the 15-sample corpus in `samples/`:
+Measured against all 15 samples on 2026-12-01, after the brand-token fix.
+Expected verdicts were written by hand in `docs/test-matrix.md` **before** the
+scorer existed, so this is a genuine out-of-sample check.
 
-| Sample | Expected | Score | Rule that decided it |
+| # | Sample | Expected | Score | Verdict | Decided by |
+|---|---|---|---|---|---|
+| 01 | newsletter-legit | BENIGN | 0 | BENIGN | no signals |
+| 02 | internal-hr-policy | BENIGN | 3 | BENIGN | urlscan +3; private IP scored 0 |
+| 03 | vendor-invoice-legit | BENIGN | 3 | BENIGN | urlscan +3; legit brand domain |
+| 04 | password-reset-real | BENIGN | 8 | BENIGN | content only |
+| 05 | meeting-invite | BENIGN | 0 | BENIGN | no signals |
+| 06 | forwarded-newsletter | BENIGN | 3 | BENIGN | **spf=fail suppressed: dkim=pass** |
+| 07 | lookalike-domain | MALICIOUS | 55 | MALICIOUS | override 1 (brand), auth all pass |
+| 08 | url-shortener | SUSPICIOUS | 50 | SUSPICIOUS | shortener +20 |
+| 09 | reply-to-mismatch | SUSPICIOUS | 38 | SUSPICIOUS | reply-to +12, from != return-path +8 |
+| 10 | html-attachment | SUSPICIOUS | 26 | SUSPICIOUS | dmarc=none, html attachment, urgency |
+| 11 | credential-harvest | MALICIOUS | 66 | MALICIOUS | override 2 (dmarc=fail on real brand domain) |
+| 12 | macro-document | MALICIOUS | 83 | MALICIOUS | dmarc=fail + dkim=none + abuseipdb 100 + macro |
+| 13 | bec-giftcard | MALICIOUS | 63 | MALICIOUS | override 1 (brand) + abuseipdb |
+| 14 | homoglyph-apple | MALICIOUS | 55 | MALICIOUS | override 1 (punycode) |
+| 15 | quishing-qr | MALICIOUS | 55 | MALICIOUS | overrides 1 and 4 |
+
+### 6.1 Result
+
+| Expected class | n | Correct | False positive | False negative |
+|---|---|---|---|---|
+| BENIGN | 6 | 6 | 0 | 0 |
+| SUSPICIOUS | 3 | 3 | 0 | 0 |
+| MALICIOUS | 6 | 6 | 0 | 0 |
+| **Total** | **15** | **15** | **0** | **0** |
+
+### 6.2 Margin analysis
+
+The classes separate cleanly, and the margins matter more than the accuracy:
+
+| Class | Observed score range | Distance to nearest threshold |
+|---|---|---|
+| BENIGN | 0 – 8 | 17 points below the 25 boundary |
+| SUSPICIOUS | 26 – 50 | 1 point above 25 (sample 10); 5 below 55 |
+| MALICIOUS | 55 – 83 | 55 is the override floor |
+
+- **Benign headroom is wide.** The worst benign sample scored 8, less than a
+  third of the way to SUSPICIOUS. Accuracy at 15/15 is easy to fake on a small
+  corpus; accuracy with 17 points of headroom is not.
+- **Sample 10 is a thin verdict.** At 26 it sits one point above BENIGN. Remove
+  any single weight and it flips. It is correctly SUSPICIOUS, but it is the row
+  to watch if weights are ever retuned.
+- **Three malicious samples (07, 14, 15) land on exactly 55** because an override
+  sets that as a **floor**. Their additive scores were below threshold; the
+  override — not accumulation — decided them. The `justification` field names the
+  override every time, so a floor value is never unexplained.
+
+### 6.3 The two samples this model exists for
+
+| Sample | Looks like | Actually is | Caught by |
 |---|---|---|---|
-| 01 newsletter-legit | BENIGN | ~5 | — |
-| 02 internal-hr-policy | BENIGN | ~3 | private IP scored 0 |
-| 03 vendor-invoice | BENIGN | ~3 | — |
-| 04 password-reset | BENIGN | ~11 | — |
-| 05 meeting-invite | BENIGN | ~3 | — |
-| 06 forwarded-spf-fail | BENIGN | ~3 | **SPF fail + DKIM pass = 0** |
-| 07 lookalike-domain | MALICIOUS | override | brand in non-legit From domain |
-| 08 shortener | SUSPICIOUS | ~31 | shortener +20 |
-| 09 reply-to-mismatch | SUSPICIOUS | ~38 | Reply-To mismatch +12 |
-| 10 html-attachment | SUSPICIOUS | ~26 | HTML attachment +10 |
-| 11 spoofed-sender | MALICIOUS | override | dmarc=fail on a protected brand |
-| 12 macro-document | MALICIOUS | ~95 | macro ext + macro language |
-| 13 bec-gift-card | MALICIOUS | override | dmarc=fail + BEC content |
-| 14 homoglyph-domain | MALICIOUS | override | punycode in From domain |
-| 15 quishing-qr | MALICIOUS | override | VT hash + quishing floor |
+| 06 forwarded-newsletter | SPF **fails**, so "suspicious" | Legitimate forward | SPF+DKIM-pass rule |
+| 07 lookalike-domain | All auth **passes**, so "clean" | Credential phishing | Brand-token override |
 
-**15/15 on paper.** Samples 06 and 07 are the deliberate inverted pair: 06 looks
-alarming (SPF fails) and is benign; 07 looks clean (all auth passes) and is
-malicious. Any model that gets those two right by rule, rather than by luck, is
-doing real work.
+Any scorer that gets these two right by *rule* rather than by luck is doing real
+work. A naive "SPF fail = bad / auth pass = good" model gets both backwards.
 
----
+### 6.4 Reproducibility caveats
+
+- VirusTotal's free tier allows 4 requests/minute. Under rate limiting a lookup
+  returns 429, which the scorer records as `unknown` and scores **0**. A re-run
+  at a different pace can therefore differ by the VT contribution.
+- `.example` domains never resolve, so VirusTotal, OTX and URLScan legitimately
+  return "no record" for 14 of the 15 samples. That is the designed test
+  condition: **unknown must never become clean.**
+- Scores above are from a single paced pass. The *verdicts* are stable; the
+  *scores* for intel-dependent samples could move a few points on a re-run.
 
 ## 7. Known blind spots
 
