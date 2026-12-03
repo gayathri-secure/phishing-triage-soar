@@ -28,6 +28,7 @@ $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($resolved))
 
 $payload = @{
     report_id = "RPT-" + (Get-Date -Format "yyyyMMddHHmmss")
+    received_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
     filename  = (Split-Path $resolved -Leaf)
     reporter  = "priya.sharma@northwind-traders.example"
     eml_b64   = $b64
