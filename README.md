@@ -7,6 +7,25 @@ before an action is recorded.
 
 Portfolio project. Lab environment, not production. See [What this is not](#what-this-is-not).
 
+![Architecture and results](docs/screenshots/hero.png)
+
+## Walkthrough
+
+A reported `.eml` becomes a ticket, a decision, and a searchable log event.
+
+| Step | What you're looking at |
+|---|---|
+| 1 | **Submit** — `report_phish.ps1` posts the raw email and returns a `report_id` |
+| 2 | **Parse** — headers, auth results, body, URLs, attachments, received chain |
+| 3 | **Enrich** — VirusTotal, URLScan, AbuseIPDB, AlienVault OTX, in parallel |
+| 4 | **Score** — [55, MALICIOUS, justification](docs/screenshots/05-score-verdict-malicious.png) |
+| 5 | **Ticket** — [one row per report](docs/screenshots/07-google-sheet-tickets.png) |
+| 6 | **Gate** — [malicious stops for approval](docs/screenshots/06-discord-approval-request.png) |
+| 7 | **Decide** — [recorded by a second workflow](docs/screenshots/08-discord-decision-recorded.png) |
+| 8 | **Detect** — [same domain twice = a campaign](docs/screenshots/10-splunk-repeat-campaign.png) |
+
+Steps 1–4 are automated. Step 6 is the only human action, and it never blocks the pipeline.
+
 ---
 
 ## The problem
