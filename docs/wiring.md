@@ -22,7 +22,7 @@ Every value below is a credential. None of them belong in Git.
 | VirusTotal API key | 64 hex chars | Shuffle node headers (`x-apikey`) on `vt_hash`, `vt_url` | both VT nodes |
 | AbuseIPDB API key | long hex | Shuffle headers on `abuseipdb` (`Key`) | `abuseipdb` |
 | AlienVault OTX key | long hex | Shuffle headers on `otx` (`X-OTX-API-KEY`) | `otx` |
-| Discord webhook URL | `https://discord.com/api/webhooks/<id>/<token>` | Shuffle node URL on `discord_approval`, `discord_decided` | both Discord nodes |
+| Discord webhook URL | `https://discord.com/api/webhooks/...` | Shuffle node URL on `discord_approval`, `discord_decided` | both Discord nodes |
 | Apps Script shared secret | 64 chars | `SHARED_SECRET` in Apps Script **and** the `token` field in `ticket_log` + `log_decision` bodies | ticket store |
 | Spreadsheet ID | URL fragment | `SHEET_ID` in Apps Script only | Apps Script |
 | Workflow A webhook | `https://shuffler.io/api/v1/hooks/webhook_<uuid>` | `$env:SHUFFLE_WEBHOOK` (machine env var) | `report_phish.ps1` |
