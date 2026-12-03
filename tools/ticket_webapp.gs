@@ -1,6 +1,3 @@
-const SHEET_ID      = 'PASTE_SPREADSHEET_ID_HERE';
-const SHARED_SECRET = 'PASTE_YOUR_64_CHAR_SECRET';
-
 /**
  * Phishing Triage - ticket store endpoint.
  * Deploy: Deploy > New deployment > Web app

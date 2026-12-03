@@ -5,7 +5,7 @@ Two Shuffle workflows, exported as JSON. Secrets are replaced with
 
 | File | Role |
 |---|---|
-| `phishing-triage-v1.json` | Intake: parse → enrich (5 APIs) → score → ticket → Splunk → approval gate |
+| `phishing-triage-v1.json` | Intake: parse → enrich (4 providers, 5 lookups) → score → ticket → Splunk → approval gate |
 | `phishing-decision-v1.json` | Decision: evaluate analyst input → write Decisions row → post to Discord |
 
 ## Import

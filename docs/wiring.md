@@ -3,7 +3,7 @@
 Where every credential, URL and piece of code lives. Read this before touching
 anything, and after coming back to the project in a month.
 
-## 1. The four systems
+## 1. The six systems
 
 | System | Role | Where it runs |
 |---|---|---|
@@ -11,6 +11,7 @@ anything, and after coming back to the project in a month.
 | **Apps Script** | ticket store endpoint -> Google Sheet | Google |
 | **Google Sheets** | system of record: `Tickets` + `Decisions` | Google |
 | **Discord** | analyst interface: alerts + approval requests | Discord |
+| **Splunk** | SIEM: one JSON event per report, campaign detection | Splunk Cloud (trial stack) |
 | **PowerShell scripts** | the "user actions": report / decide | your machine |
 
 ## 2. Secrets matrix
@@ -28,12 +29,14 @@ Every value below is a credential. None of them belong in Git.
 | Workflow A webhook | `https://shuffler.io/api/v1/hooks/webhook_<uuid>` | `$env:SHUFFLE_WEBHOOK` (machine env var) | `report_phish.ps1` |
 | Workflow B webhook | `https://shuffler.io/api/v1/hooks/webhook_<uuid>` | `$env:SHUFFLE_DECISION_WEBHOOK` | `decide_phish.ps1` |
 | VT / AbuseIPDB / OTX URLs | public | `docs/` | reference only |
+| Splunk HEC token | UUID | `Authorization: Splunk <token>` header on `splunk_log` | `splunk_log` |
 
-**Set the two workflow URLs once, per user, so they survive new terminals:**
+**Set the three URLs once, per user, so they survive new terminals:**
 
 ```powershell
 [Environment]::SetEnvironmentVariable('SHUFFLE_WEBHOOK', 'https://shuffler.io/api/v1/hooks/webhook_...', 'User')
 [Environment]::SetEnvironmentVariable('SHUFFLE_DECISION_WEBHOOK', 'https://shuffler.io/api/v1/hooks/webhook_...', 'User')
+[Environment]::SetEnvironmentVariable('TICKET_WEBAPP_URL', 'https://script.google.com/macros/s/<id>/exec', 'User')
 ```
 
 Open a new terminal afterwards. Check with `$env:SHUFFLE_WEBHOOK`.
@@ -53,9 +56,11 @@ Trigger: **Webhook** (URL = `$env:SHUFFLE_WEBHOOK`)
 | 7 | `score_verdict` | Shuffle Tools -> execute_python | code = `tools/score_verdict.py` | parse_email + 2-6 |
 | 8 | `ticket_log` | Http POST | Apps Script `/exec`, body `{"token","sheet":"Tickets","row":[...15]}` | score_verdict |
 | 9 | `discord_approval` | Http POST | Discord webhook, body `{"content":"..."}` | score_verdict, **line condition: `$score_verdict.message.verdict` EQUALS `MALICIOUS`** |
+| 10 | `splunk_log` | Http POST | `https://<stack>.splunkcloud.com:8088/services/collector/event`, header `Authorization: Splunk <token>` | score_verdict |
 
 Headers for 2-4: `{"Content-Type":"application/json"}` not needed (GET).
 Headers for 8-9: `{"Content-Type":"application/json"}` - **required**, or Discord returns 400.
+Headers for 10: `Content-Type: application/json` **and** `Authorization: Splunk <token>` - both required, or HEC returns 400/403.
 
 ### Ticket row order (15 columns, A..O)
 
@@ -110,8 +115,9 @@ Local scripts that only run on your machine: `tools/report_phish.ps1`, `tools/de
 3. Discord: one channel webhook
 4. Shuffle workflow A: nodes in the order above, webhook trigger started
 5. Shuffle workflow B: same
-6. Machine env vars: `SHUFFLE_WEBHOOK`, `SHUFFLE_DECISION_WEBHOOK`
-7. Verify: `report_phish.ps1` on `samples/benign/01-...` -> row appears, no Discord; then `samples/malicious/07-...` -> row + approval message
+6. Splunk: create index phishing, create HEC token (_json, index phishing), endpoint https://<stack>.splunkcloud.com:8088/services/collector/event
+7. Machine env vars: `SHUFFLE_WEBHOOK`, `SHUFFLE_DECISION_WEBHOOK`, `TICKET_WEBAPP_URL`
+8. Verify: `report_phish.ps1` on `samples/benign/01-...` -> row appears, no Discord; then `samples/malicious/07-...` -> row + approval message
 
 ## 8. Failure -> first thing to check
 

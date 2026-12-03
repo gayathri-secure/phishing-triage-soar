@@ -43,5 +43,3 @@ evidence/extracted/
 *.raw
 
 workflow/*.raw.json
-
-workflow/*.raw.json

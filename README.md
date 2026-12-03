@@ -1,7 +1,7 @@
 # Phishing Triage & Auto-Response with SOAR
 
-An email phishing triage pipeline built on [Shuffle](https://shuffler.io), five threat-intelligence
-APIs, a Google Sheets ticket store, and a Splunk SIEM for campaign detection. A reported `.eml` is parsed, enriched, scored, and turned
+An email phishing triage pipeline built on [Shuffle](https://shuffler.io), four threat-intelligence
+providers across five lookups, a Google Sheets ticket store, and a Splunk SIEM for campaign detection. A reported `.eml` is parsed, enriched, scored, and turned
 into a ticket in under ten seconds. Anything scored **MALICIOUS** stops at a human approval gate
 before an action is recorded.
 
@@ -122,7 +122,7 @@ workflow/             # scrubbed Shuffle workflow exports
 
 ## Running it
 
-Prerequisites: a Shuffle cloud account, free-tier API keys for the five intel sources, a Discord
+Prerequisites: a Shuffle cloud account, free-tier API keys for the four intel sources, a Discord
 webhook, and a Google Sheet with an Apps Script web app deployed against it.
 
 ```powershell
