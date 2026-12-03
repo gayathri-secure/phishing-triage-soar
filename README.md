@@ -1,7 +1,7 @@
 # Phishing Triage & Auto-Response with SOAR
 
 An email phishing triage pipeline built on [Shuffle](https://shuffler.io), five threat-intelligence
-APIs, and a Google Sheets ticket store. A reported `.eml` is parsed, enriched, scored, and turned
+APIs, a Google Sheets ticket store, and a Splunk SIEM for campaign detection. A reported `.eml` is parsed, enriched, scored, and turned
 into a ticket in under ten seconds. Anything scored **MALICIOUS** stops at a human approval gate
 before an action is recorded.
 
@@ -37,6 +37,8 @@ This pipeline scores the *content and infrastructure* of the email instead, and 
 5. Always writes a ticket row. If the verdict is MALICIOUS, also posts an approval request to Discord.
 6. A second, separate workflow consumes the analyst's approve/deny, writes a decision row, and
    posts the outcome. Triage never blocks waiting for a human.
+7. Emits one structured JSON event per report to Splunk, where reports are aggregated into dashboards
+   and a repeat-domain detection catches campaigns the workflow cannot see.
 
 ## Architecture
 
@@ -50,6 +52,7 @@ flowchart LR
     AN --> WB["Workflow B<br/>Decision"]
     WB --> GS2[("Google Sheets<br/>Decisions")]
     WB --> DC
+    WA -->|"JSON event"| SP["Splunk<br/>index=phishing"]
 ```
 
 Full diagrams, data contracts and design rationale: **[docs/architecture.md](docs/architecture.md)**.
@@ -108,7 +111,7 @@ $env:SHUFFLE_WEBHOOK          = "https://shuffler.io/api/v1/hooks/webhook_..."
 $env:SHUFFLE_DECISION_WEBHOOK = "https://shuffler.io/api/v1/hooks/webhook_..."
 
 .\tools\report_phish.ps1 -Path .\samples\malicious\12-payroll-update.eml
-.\tools\decide_phish.ps1 -ReportId RPT-20261202134106 -Decision approve -Analyst "gayathri"
+.\tools\decide_phish.ps1 -ReportId RPT-20261201090000 -Decision approve -Analyst "gayathri"
 ```
 
 Node-by-node rebuild order, the secret matrix, and a failure-to-first-check table are in

@@ -171,3 +171,55 @@ Not fixed by design. Reasoning in `docs/FALSE-POSITIVES.md`.
 - Workflow B accepts any `report_id` without validation.
 - Unknown reputation is scored as unknown, which under-scores genuinely new malicious infrastructure.
 - Quarantine is recorded, not executed.
+
+## 7. Splunk
+
+### Where HEC lives
+
+The endpoint is **port 8088 on the stack host**, not the `http-inputs-` hostname used by some
+Splunk Cloud generations:
+
+```
+https://<stack>.splunkcloud.com:8088/services/collector/event
+```
+
+`<stack>.splunkcloud.com:443` is Splunk Web and will return an HTML 404 for `/services/collector`.
+If a hostname doesn't resolve, check DNS before editing the string.
+
+### Token requirements
+
+| Setting | Value |
+|---|---|
+| Source type | `_json` |
+| Default index | `phishing` |
+| Allowed indexes | `phishing` |
+
+### HEC response codes
+
+| Code | Text | Meaning |
+|---|---|---|
+| 0 | Success | Accepted |
+| 3 | Invalid authorization | Header isn't exactly `Splunk <token>` — usually an Authentication block in the Shuffle node overriding the manual header |
+| 4 | Invalid token | Token deleted or copied with whitespace |
+| 7 | Invalid index | Token not allowed to write to `phishing` |
+
+Test auth alone with `GET /services/collector/health` — returns `HEC is healthy` when the header is
+right, without indexing anything.
+
+### Query gotchas
+
+- **Do not use `spath`.** Search-time JSON extraction already produces the fields; `spath`
+  re-extracts them and doubles every value. Symptom: `stats count by verdict` reports exactly twice
+  the true count.
+- **Count reports, not values.** `| dedup report_id` removes retry duplicates before aggregating.
+  Without it, a retried POST becomes a second event under the same report id.
+- The HEC envelope is metadata: the object under `event` becomes the indexed event, so field names
+  are `verdict`, `score`, `url_domain` — never `event.verdict`.
+
+### Saved searches
+
+| Name | Purpose |
+|---|---|
+| Splunk - Verdict Mix | Reports per verdict |
+| Splunk - Top Malicious Domains | Highest-volume attack payload domains |
+| Splunk - Repeat Campaign | Any `url_domain` reported 2+ times, with first/last seen |

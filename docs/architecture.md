@@ -21,6 +21,7 @@ flowchart LR
     GS[("Google Sheets<br/>Tickets / Decisions")]
     DC["Discord #phishing-alerts"]
     AN["SOC analyst"]
+    SP["Splunk<br/>index=phishing"]
 
     R -->|"JSON + base64 .eml"| WA
     WA -->|"file hash / URL id"| VT
@@ -34,6 +35,7 @@ flowchart LR
     AN -->|"decide_phish.ps1"| WB
     WB -->|"decision row"| AS
     WB -->|"outcome"| DC
+    WA -->|"one JSON event per report"| SP
 ```
 
 Two workflows, not one. The triage workflow never waits for a human; the decision
@@ -56,6 +58,7 @@ flowchart LR
     OT --> S
     US --> S
     S --> T["ticket_log<br/>(always)"]
+    S --> SP["splunk_log<br/>(always)"]
     S -->|"verdict == MALICIOUS"| D["discord_approval"]
 ```
 
@@ -131,6 +134,7 @@ sequenceDiagram
 | `parse_email` -> enrichment | `{headers, auth, primary, summary, content, urls, attachments, received_chain}` | `tools/parse_eml.py` |
 | `score_verdict` -> downstream | `{score, verdict, justification, signals, suppressed, unknowns, indicators}` | `tools/score_verdict.py` |
 | Workflow A -> sheet | 15 columns, A..O | `docs/wiring.md` §3 |
+| Workflow A -> Splunk HEC | `{report_id, received_at, workflow, verdict, score, url_domain, reporter}` | §7 of `docs/RUNBOOK.md` |
 | Analyst -> Workflow B | `{report_id, decision, analyst, note}` | `tools/decide_phish.ps1` |
 | Workflow B -> sheet | 6 columns, A..F | `docs/wiring.md` §4 |
 
@@ -146,6 +150,7 @@ Six choices that are not obvious, and the reasoning behind each.
 | **Unknown is never clean** | Treat a 404 as "no detections, therefore safe" | 14 of the 15 samples are `.example` domains with no reputation by design. Scoring unknown as clean would mark real phishing safe. |
 | **Additive score + override floors** | Weighted rules or ML | Every point is attributable to one signal, and the justification string names it. An analyst can argue with a number they can read. |
 | **`report_id` is a timestamp, not the email Message-ID** | Dedupe on `Message-ID` | A submission is an event; two people reporting the same email are two events. Deduplication is a known gap (see `docs/FALSE-POSITIVES.md`). |
+| **SIEM downstream of the orchestrator** | Score-only, no log retention | Shuffle sees one email per execution and has no memory, so it cannot detect a campaign. Splunk aggregates across reports and is the only component that can answer "has this domain been reported before". |
 
 ## 7. Out of scope
 
