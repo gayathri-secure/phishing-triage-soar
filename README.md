@@ -2,7 +2,7 @@
 
 An email phishing triage pipeline built on [Shuffle](https://shuffler.io), four threat-intelligence
 providers across five lookups, a Google Sheets ticket store, and a Splunk SIEM for campaign detection. A reported `.eml` is parsed, enriched, scored, and turned
-into a ticket in under ten seconds. Anything scored **MALICIOUS** stops at a human approval gate
+into a ticket automatically. Anything scored **MALICIOUS** stops at a human approval gate
 before an action is recorded.
 
 Portfolio project. Lab environment, not production. See [What this is not](#what-this-is-not).
